@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Notiz öffnen</title>
+<style>
+  body{font-family:-apple-system,system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1.2rem;text-align:center;color:#222}
+  a.btn{display:inline-block;margin-top:1rem;padding:.9rem 1.6rem;border-radius:.7rem;background:#7c3aed;color:#fff;text-decoration:none;font-size:1.1rem}
+  p{color:#555}
+</style>
+</head>
+<body>
+<h1>Notiz in Obsidian öffnen</h1>
+<p id="msg">Einen Moment …</p>
+<a id="go" class="btn" href="#" hidden>In Obsidian öffnen</a>
+<script>
+// Der Notizpfad steht nach dem # in der Adresse. Der Teil nach dem # wird vom Browser
+// nie an den Server geschickt, er landet also weder bei GitHub noch in Server-Logs.
+// Die Seite selbst enthält keinen Notiznamen. Das Ziel ist immer der Vault Mesyas (kein offener Redirect).
+(function () {
+  var VAULT = "Mesyas";
+  var raw = location.hash.slice(1);
+  var msg = document.getElementById("msg");
+  var btn = document.getElementById("go");
+  if (!raw) { msg.textContent = "Kein Notizpfad in der Adresse."; return; }
+  var path;
+  try { path = decodeURIComponent(raw); } catch (e) { msg.textContent = "Der Pfad in der Adresse ist ungültig."; return; }
+  path = path.replace(/\.md$/i, "");
+  var uri = "obsidian://open?vault=" + encodeURIComponent(VAULT) + "&file=" + encodeURIComponent(path);
+  btn.href = uri;
+  btn.hidden = false;
+  msg.textContent = "Falls Obsidian sich nicht von selbst öffnet, tippe auf den Knopf.";
+  // Automatischer Sprung. iOS verlangt dafür teils einen Tipp, deshalb bleibt der Knopf.
+  setTimeout(function () { location.href = uri; }, 150);
+})();
+</script>
+</body>
+</html>
